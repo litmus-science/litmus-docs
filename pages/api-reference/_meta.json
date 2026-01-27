@@ -1,0 +1,10 @@
+{
+  "index": "Overview",
+  "authentication": "Authentication",
+  "experiments": "Experiments",
+  "results": "Results",
+  "validation": "Validation",
+  "templates": "Templates",
+  "operators": "Operators",
+  "webhooks": "Webhooks"
+}

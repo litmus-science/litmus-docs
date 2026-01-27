@@ -1,0 +1,120 @@
+# Experiments API
+
+## Create Experiment
+
+```http
+POST /experiments
+```
+
+Create a new experiment request.
+
+### Request Body
+
+```json
+{
+  "experiment_type": "MIC_MBC_ASSAY",
+  "title": "Test antibacterial activity of compound X",
+  "hypothesis": {
+    "statement": "Compound X inhibits E. coli growth with MIC ≤ 32 μg/mL",
+    "null_hypothesis": "Compound X has no antibacterial activity"
+  },
+  "compliance": {
+    "bsl": "BSL1"
+  },
+  "privacy": "open"
+}
+```
+
+### Response
+
+```json
+{
+  "experiment_id": "exp_abc123",
+  "status": "open",
+  "created_at": "2026-01-27T10:00:00Z",
+  "estimated_cost_usd": 300,
+  "estimated_turnaround_days": 14,
+  "links": {
+    "self": "/experiments/exp_abc123",
+    "results": "/experiments/exp_abc123/results",
+    "cancel": "/experiments/exp_abc123"
+  }
+}
+```
+
+## List Experiments
+
+```http
+GET /experiments
+```
+
+### Query Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `status` | string | Filter by status |
+| `created_after` | datetime | Filter by creation date |
+| `created_before` | datetime | Filter by creation date |
+| `limit` | integer | Results per page (1-100, default 20) |
+| `cursor` | string | Pagination cursor |
+
+### Response
+
+```json
+{
+  "experiments": [...],
+  "pagination": {
+    "total": 42,
+    "cursor": "exp_xyz789",
+    "has_more": true
+  }
+}
+```
+
+## Get Experiment
+
+```http
+GET /experiments/{experiment_id}
+```
+
+Returns full experiment details including current status and operator info.
+
+## Update Experiment
+
+```http
+PATCH /experiments/{experiment_id}
+```
+
+Update experiment constraints or communication preferences. Only allowed before an operator claims the job.
+
+## Cancel Experiment
+
+```http
+DELETE /experiments/{experiment_id}
+```
+
+Cancel an experiment. Refund amount depends on current status:
+- **Open**: Full refund
+- **Claimed**: Partial refund (operator compensation)
+- **In Progress**: No refund
+
+### Response
+
+```json
+{
+  "experiment_id": "exp_abc123",
+  "status": "cancelled",
+  "refund_amount_usd": 280,
+  "refund_status": "processing"
+}
+```
+
+## Experiment Status Flow
+
+```
+draft → pending_review → open → claimed → in_progress → completed
+                                    ↓
+                                disputed → resolved
+                                    ↓
+                                cancelled
+```

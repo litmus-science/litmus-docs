@@ -1,0 +1,133 @@
+# Getting Started
+
+This guide walks you through submitting your first experiment on Litmus.
+
+## 1. Create an Account
+
+```bash
+curl -X POST https://api.litmus.science/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "you@example.com",
+    "password": "your-secure-password",
+    "name": "Your Name",
+    "organization": "Your Organization"
+  }'
+```
+
+You'll receive an API key in the response. **Store it securely** — it's only shown once.
+
+## 2. Get an Access Token
+
+```bash
+curl -X POST https://api.litmus.science/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "you@example.com",
+    "password": "your-secure-password"
+  }'
+```
+
+Response:
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIs...",
+  "token_type": "bearer"
+}
+```
+
+## 3. Validate Your Experiment
+
+Before submitting, validate your experiment specification:
+
+```bash
+curl -X POST https://api.litmus.science/validate \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "experiment_type": "MIC_MBC_ASSAY",
+    "hypothesis": {
+      "statement": "Compound X inhibits E. coli growth with MIC ≤ 32 μg/mL"
+    },
+    "compliance": {
+      "bsl": "BSL1"
+    }
+  }'
+```
+
+## 4. Get a Cost Estimate
+
+```bash
+curl -X POST https://api.litmus.science/estimate \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "experiment_type": "MIC_MBC_ASSAY"
+  }'
+```
+
+Response:
+```json
+{
+  "estimated_cost_usd": {
+    "low": 200,
+    "typical": 300,
+    "high": 400
+  },
+  "estimated_turnaround_days": {
+    "standard": 14,
+    "expedited": 7
+  }
+}
+```
+
+## 5. Submit Your Experiment
+
+```bash
+curl -X POST https://api.litmus.science/experiments \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "experiment_type": "MIC_MBC_ASSAY",
+    "hypothesis": {
+      "statement": "Compound X inhibits E. coli with MIC ≤ 32 μg/mL",
+      "null_hypothesis": "Compound X has no antibacterial activity"
+    },
+    "compliance": {
+      "bsl": "BSL1"
+    }
+  }'
+```
+
+Response:
+```json
+{
+  "experiment_id": "exp_abc123",
+  "status": "open",
+  "created_at": "2026-01-27T10:00:00Z",
+  "estimated_cost_usd": 300,
+  "estimated_turnaround_days": 14
+}
+```
+
+## 6. Track Progress
+
+```bash
+curl https://api.litmus.science/experiments/exp_abc123 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+## 7. Get Results
+
+Once the experiment is complete:
+
+```bash
+curl https://api.litmus.science/experiments/exp_abc123/results \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+## Next Steps
+
+- Read the [Tutorials](/tutorials) for in-depth guidance
+- Explore [Case Studies](/case-studies) for real examples
+- Check the [API Reference](/api-reference) for all endpoints
