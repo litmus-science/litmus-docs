@@ -128,6 +128,104 @@ For larger volumes, contact sales@litmus.science.
 4. **Tag experiments** — Use metadata for tracking and analysis
 5. **Process results asynchronously** — Return 200 quickly from webhook handlers
 
+## Edison Scientific Integration
+
+Edison Scientific provides AI-powered hypothesis generation by analyzing scientific literature. This is ideal for AI pipelines that need to generate testable hypotheses from research questions.
+
+### Starting an Edison Run
+
+```python
+import requests
+import time
+
+API_URL = "https://api.litmus.science"
+headers = {"X-API-Key": "lk_your_api_key"}
+
+# Start hypothesis generation
+response = requests.post(
+    f"{API_URL}/cloud-labs/edison/start",
+    json={
+        "query": "Novel mechanisms for enhancing antibiotic efficacy",
+        "experiment_type": "MIC_MBC_ASSAY"
+    },
+    headers=headers
+)
+run_id = response.json()["run_id"]
+
+# Poll for completion
+while True:
+    status = requests.get(
+        f"{API_URL}/cloud-labs/edison/runs/{run_id}",
+        headers=headers
+    ).json()
+
+    if status["status"] == "COMPLETED":
+        hypothesis = status["result"]["hypothesis"]
+        print(f"Generated: {hypothesis['statement']}")
+        break
+    elif status["status"] == "FAILED":
+        print(f"Error: {status['error']}")
+        break
+
+    time.sleep(5)
+```
+
+### Saving to Hypothesis Library
+
+```python
+# Save generated hypothesis for reuse
+hypothesis = requests.post(
+    f"{API_URL}/hypotheses",
+    json={
+        "title": "Edison: Antibiotic efficacy",
+        "statement": status["result"]["hypothesis"]["statement"],
+        "null_hypothesis": status["result"]["hypothesis"]["null_hypothesis"],
+        "experiment_type": "MIC_MBC_ASSAY",
+        "edison_response": status["result"]
+    },
+    headers=headers
+).json()
+```
+
+See the [Edison API Reference](/api-reference/edison) for full endpoint documentation.
+
+## Cloud Labs Integration
+
+For fully automated experiment execution, Litmus integrates with cloud laboratories (ECL, Strateos). This enables end-to-end automation from hypothesis to results.
+
+### Automated Workflow
+
+```python
+# 1. Generate hypothesis with Edison
+edison_result = run_edison_query("Novel antimicrobial compounds")
+
+# 2. Translate to cloud lab protocol
+translation = requests.post(
+    f"{API_URL}/cloud-labs/translate",
+    json={
+        "intake": edison_result["intake_draft"],
+        "provider_id": "ecl"
+    },
+    headers=headers
+).json()
+
+# 3. Submit experiment
+experiment = requests.post(
+    f"{API_URL}/experiments",
+    json=edison_result["intake_draft"],
+    headers=headers
+).json()
+
+# 4. Trigger cloud lab execution
+submission = requests.post(
+    f"{API_URL}/cloud-labs/experiments/{experiment['experiment_id']}/translate",
+    json={"provider_id": "ecl"},
+    headers=headers
+).json()
+```
+
+See the [Cloud Labs API Reference](/api-reference/cloud-labs) for provider capabilities and protocol formats.
+
 ## MCP Integration
 
 For AI assistants (Claude, ChatGPT), we provide an MCP server with tools for:

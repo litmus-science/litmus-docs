@@ -126,8 +126,52 @@ curl https://api.litmus.science/experiments/exp_abc123/results \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
+## Alternative: Start with a Hypothesis
+
+You can also build experiments from saved hypotheses:
+
+### Generate a Hypothesis with Edison
+
+```bash
+curl -X POST https://api.litmus.science/cloud-labs/edison/start \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "Novel approaches to testing antimicrobial activity",
+    "experiment_type": "MIC_MBC_ASSAY"
+  }'
+```
+
+### Save to Your Hypothesis Library
+
+```bash
+curl -X POST https://api.litmus.science/hypotheses \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Antimicrobial activity of Compound X",
+    "statement": "Compound X inhibits E. coli growth",
+    "experiment_type": "MIC_MBC_ASSAY"
+  }'
+```
+
+### Convert Hypothesis to Experiment
+
+```bash
+curl -X POST https://api.litmus.science/hypotheses/hyp_abc123/to-experiment \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "additional_fields": {
+      "compliance": {"bsl": "BSL1"}
+    }
+  }'
+```
+
 ## Next Steps
 
 - Read the [Tutorials](/tutorials) for in-depth guidance
 - Explore [Case Studies](/case-studies) for real examples
 - Check the [API Reference](/api-reference) for all endpoints
+- Learn about [Edison Scientific](/api-reference/edison) for AI-powered hypothesis generation
+- Explore [Cloud Labs](/api-reference/cloud-labs) for automated experiment execution

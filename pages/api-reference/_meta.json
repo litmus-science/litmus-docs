@@ -5,6 +5,9 @@
   "results": "Results",
   "validation": "Validation",
   "templates": "Templates",
+  "hypotheses": "Hypotheses",
+  "edison": "Edison Scientific",
+  "cloud-labs": "Cloud Labs",
   "operators": "Operators",
   "webhooks": "Webhooks"
 }

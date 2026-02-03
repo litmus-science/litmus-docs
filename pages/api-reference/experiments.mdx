@@ -93,7 +93,23 @@ Update experiment constraints or communication preferences. Only allowed before 
 DELETE /experiments/{experiment_id}
 ```
 
-Cancel an experiment. Refund amount depends on current status:
+Cancel an experiment. A cancellation reason is required.
+
+### Request Body
+
+```json
+{
+  "reason": "No longer needed - pursuing alternative approach"
+}
+```
+
+### Parameters
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `reason` | string | Yes | Reason for cancellation |
+
+Refund amount depends on current status:
 - **Open**: Full refund
 - **Claimed**: Partial refund (operator compensation)
 - **In Progress**: No refund
@@ -104,6 +120,7 @@ Cancel an experiment. Refund amount depends on current status:
 {
   "experiment_id": "exp_abc123",
   "status": "cancelled",
+  "reason": "No longer needed - pursuing alternative approach",
   "refund_amount_usd": 280,
   "refund_status": "processing"
 }
