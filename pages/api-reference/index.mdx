@@ -84,6 +84,47 @@ Rate limit headers are included in all responses:
 |----------|--------|-------------|
 | `/webhooks/test` | POST | Test webhook |
 
+### Hypotheses
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/hypotheses` | POST | Create hypothesis |
+| `/hypotheses` | GET | List hypotheses |
+| `/hypotheses/{id}` | GET | Get hypothesis |
+| `/hypotheses/{id}` | PATCH | Update hypothesis |
+| `/hypotheses/{id}` | DELETE | Delete hypothesis |
+| `/hypotheses/{id}/to-experiment` | POST | Convert to experiment |
+
+### Edison Scientific
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/cloud-labs/edison` | POST | Generate hypothesis via Edison |
+| `/cloud-labs/edison/start` | POST | Start Edison run |
+| `/cloud-labs/edison/active` | GET | Get active Edison run |
+| `/cloud-labs/edison/runs` | GET | List Edison runs |
+| `/cloud-labs/edison/runs/{id}` | GET | Get Edison run status |
+| `/cloud-labs/edison/runs/{id}/draft` | PATCH | Update draft hypothesis |
+| `/cloud-labs/edison/runs/clear-history` | POST | Clear run history |
+
+### Cloud Labs
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/cloud-labs/providers` | GET | List cloud lab providers |
+| `/cloud-labs/providers/{id}` | GET | Get provider details |
+| `/cloud-labs/supported-types` | GET | Get supported experiment types |
+| `/cloud-labs/interpret` | POST | Interpret experiment with LLM |
+| `/cloud-labs/translate` | POST | Translate to cloud lab protocol |
+| `/cloud-labs/validate` | POST | Validate for cloud lab |
+| `/cloud-labs/experiments/{id}/translate` | POST | Translate experiment |
+| `/cloud-labs/submissions` | GET | List submissions |
+| `/cloud-labs/submissions/{id}` | GET | Get submission details |
+
+### System
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/health` | GET | Health check |
+| `/config` | GET | Configuration bootstrap |
+| `/auth/me` | GET | Get current user |
+
 ## Error Responses
 
 All errors follow this format:

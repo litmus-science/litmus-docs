@@ -1,6 +1,9 @@
 {
   "index": "Overview",
   "hypothesis-formulation": "Hypothesis Formulation",
+  "hypothesis-library": "Hypothesis Library",
+  "edison-integration": "Edison Integration",
   "protocol-selection": "Protocol Selection",
-  "submission": "Submission & Results"
+  "submission": "Submission & Results",
+  "cloud-labs": "Cloud Labs"
 }
